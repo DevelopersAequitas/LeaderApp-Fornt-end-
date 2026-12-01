@@ -428,6 +428,8 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
                   dealsClosed: p.dealsFormatted,
                   p2pCount: p.p2pMeetings ?? 0,
                   referralsCount: p.referralsGiven ?? 0,
+                  level4Category: p.level4Category ?? '',
+                  livesImpacted: p.impactCount,
                 ))
             .toList();
 

@@ -37,6 +37,8 @@ class ReportPeerRosterItem {
   final String dealsClosed;
   final int p2pCount;
   final int referralsCount;
+  final String level4Category;
+  final int livesImpacted;
 
   const ReportPeerRosterItem({
     required this.peerId,
@@ -53,6 +55,8 @@ class ReportPeerRosterItem {
     required this.dealsClosed,
     required this.p2pCount,
     required this.referralsCount,
+    this.level4Category = '',
+    this.livesImpacted = 0,
   });
 
   factory ReportPeerRosterItem.fromJson(Map<String, dynamic> json) {
@@ -113,6 +117,8 @@ class ReportPeerRosterItem {
       dealsClosed: json['deals_closed']?.toString() ?? json['deals']?.toString() ?? '',
       p2pCount: int.tryParse(json['p2p_count']?.toString() ?? json['p2p_meetings']?.toString() ?? '') ?? 0,
       referralsCount: int.tryParse(json['referrals_count']?.toString() ?? json['referrals_given']?.toString() ?? '') ?? 0,
+      level4Category: (json['level4_category'] ?? json['level_4_category'] ?? peerMap?['level4_category'] ?? '').toString().trim(),
+      livesImpacted: int.tryParse((json['lives_impacted'] ?? json['life_impacted_count'] ?? peerMap?['life_impacted_count'] ?? 0).toString()) ?? 0,
     );
   }
 
@@ -131,6 +137,8 @@ class ReportPeerRosterItem {
         'deals_closed': dealsClosed,
         'p2p_count': p2pCount,
         'referrals_count': referralsCount,
+        'level4_category': level4Category,
+        'lives_impacted': livesImpacted,
       };
 
   ReportPeerRosterItem copyWith({

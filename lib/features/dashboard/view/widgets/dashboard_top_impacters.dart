@@ -224,6 +224,18 @@ class DashboardTopImpacters extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if ((impacter.level4Category ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      impacter.level4Category!.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        fontSize: 11,
+                        color: AppColor.primary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -50,6 +50,8 @@ class ReportPeerRosterTile extends StatelessWidget {
                     designation: peer.designation,
                     company: peer.company,
                     circleName: circleName,
+                    level4Category: peer.level4Category,
+                    livesImpacted: peer.livesImpacted,
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
