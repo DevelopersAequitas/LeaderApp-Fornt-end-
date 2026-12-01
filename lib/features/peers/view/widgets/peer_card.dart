@@ -1,8 +1,8 @@
-import 'package:leaderapp/core/formatting/app_formatters.dart';
+import 'package:leaderapp/core/models/peer_identity.dart';
+import 'package:leaderapp/core/widgets/peer_identity_tile.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_color.dart';
-import '../../../../core/widgets/widgets.dart';
 import '../../model/peer_model.dart';
 
 /// Standard Peer Card matching the Peers Global Unity app design and theme:
@@ -33,21 +33,6 @@ class PeerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayDesignation = peer.designation != null &&
-            peer.designation!.trim().isNotEmpty
-        ? AppFormatters.displayDesignation(peer.designation)
-        : '';
-    final displayCompany = peer.company.trim();
-
-    String designationAndCompany = '';
-    if (displayDesignation.isNotEmpty && displayCompany.isNotEmpty) {
-      designationAndCompany = '$displayDesignation · $displayCompany';
-    } else if (displayDesignation.isNotEmpty) {
-      designationAndCompany = displayDesignation;
-    } else {
-      designationAndCompany = displayCompany;
-    }
-
     final displayCategory = peer.level4Category != null &&
             peer.level4Category!.trim().isNotEmpty
         ? peer.level4Category!.trim()
@@ -97,100 +82,24 @@ class PeerCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Avatar (38px matching Peers Global Unity)
-                InitialsAvatar(
-                  name: AppFormatters.displayName(peer.name),
-                  imageUrl: peer.avatarUrl,
-                  radius: 19,
-                  backgroundColor: AppColor.primaryBlue,
-                  fontSize: 12,
-                ),
-                const SizedBox(width: 9),
-                // 2. Center Details Column
+                // 1 & 2. Shared peer identity (avatar, name, designation · company, city · circle)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Row 1: Uppercase Name + Verified Badge
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              AppFormatters.displayName(peer.name),
-                              style: const TextStyle(
-                                color: AppColor.lightTextPrimary,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
-                                height: 1.2,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (peer.isVerified) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.verified_rounded,
-                              color: AppColor.primaryBlue,
-                              size: 13,
-                            ),
-                          ],
-                        ],
+                      PeerIdentityTile(
+                        identity: PeerIdentity.from(
+                          id: peer.id,
+                          name: peer.name,
+                          avatarUrl: peer.avatarUrl,
+                          designation: peer.designation,
+                          company: peer.company,
+                          city: peer.location,
+                          circleName: peer.circle,
+                          isVerified: peer.isVerified,
+                        ),
+                        avatarRadius: 19,
                       ),
-                      // Row 2: City / Location
-                      if (peer.location.trim().isNotEmpty) ...[
-                        const SizedBox(height: 1.5),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_rounded,
-                              size: 10,
-                              color: AppColor.lightTextSecondary,
-                            ),
-                            const SizedBox(width: 3),
-                            Expanded(
-                              child: Text(
-                                peer.location.trim(),
-                                style: const TextStyle(
-                                  color: AppColor.lightTextSecondary,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1.2,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      // Row 3: Designation · Company
-                      if (designationAndCompany.isNotEmpty) ...[
-                        const SizedBox(height: 1.5),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.business_center_rounded,
-                              size: 10,
-                              color: AppColor.lightTextSecondary,
-                            ),
-                            const SizedBox(width: 3),
-                            Expanded(
-                              child: Text(
-                                designationAndCompany,
-                                style: const TextStyle(
-                                  color: AppColor.lightTextSecondary,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1.2,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
                       // Row 4: Brand Gradient Category Text (No box, matching Peers Global Unity)
                       if (displayCategory.isNotEmpty) ...[
                         const SizedBox(height: 2),
