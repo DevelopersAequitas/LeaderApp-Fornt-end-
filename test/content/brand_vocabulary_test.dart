@@ -34,6 +34,13 @@ const Map<String, Map<String, String>> _allowedLibExact = {
     'Networking':
         'matches backend event title to choose an icon; never displayed',
   },
+  // Backend-supplied legacy designation value matched so the UI shows "Peer".
+  'lib/features/peers/view/widgets/peer_card.dart': {
+    'member': 'matches legacy backend designation to display "Peer"; never displayed',
+  },
+  'lib/features/peers/view/widgets/celebration_card.dart': {
+    'member': 'matches legacy backend designation to display "Peer"; never displayed',
+  },
   // Backend JSON key in payload parser.
   'lib/features/member_activities/model/member_activity_model.dart': {
     'member': 'backend JSON key for counterpart lookup',

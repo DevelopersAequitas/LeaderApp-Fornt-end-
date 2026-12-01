@@ -134,7 +134,11 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       resolvedCircleName = state.circleName.isNotEmpty
           ? state.circleName
           : (activeCircle.isNotEmpty
-              ? activeCircle
+              ? (_circleNameToId.entries
+                      .where((e) => e.value == activeCircle)
+                      .map((e) => e.key)
+                      .firstOrNull ??
+                  (circlesList.isNotEmpty ? circlesList.first : ''))
               : (circlesList.isNotEmpty ? circlesList.first : ''));
     }
 

@@ -29,7 +29,7 @@ class CelebrationCard extends StatelessWidget {
     // 1. Designation & Company subtitle
     final displayDesignation = celebration.designation != null &&
             celebration.designation!.trim().isNotEmpty
-        ? celebration.designation!.trim()
+        ? (celebration.designation!.trim().toLowerCase() == 'member' ? 'Peer' : celebration.designation!.trim())
         : '';
     final displayCompany = celebration.company.trim();
 

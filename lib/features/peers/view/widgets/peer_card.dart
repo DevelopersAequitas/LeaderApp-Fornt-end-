@@ -34,7 +34,7 @@ class PeerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayDesignation = peer.designation != null &&
             peer.designation!.trim().isNotEmpty
-        ? peer.designation!.trim()
+        ? (peer.designation!.trim().toLowerCase() == 'member' ? 'Peer' : peer.designation!.trim())
         : '';
     final displayCompany = peer.company.trim();
 

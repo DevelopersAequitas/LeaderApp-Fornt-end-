@@ -59,6 +59,7 @@ class TeamsBloc extends Bloc<TeamsEvent, TeamsState> {
         state.searchQuery,
         state.selectedStatusFilter,
         state.selectedIndustryFilter,
+        circleId: activeCircle,
       );
 
       final List<IndustryModel> rawIndustries = industriesResponse.data ?? [];
@@ -159,9 +160,17 @@ class TeamsBloc extends Bloc<TeamsEvent, TeamsState> {
     List<CircleTeamModel> list,
     String query,
     String status,
-    String industry,
-  ) {
+    String industry, {
+    String? circleId,
+  }) {
     var result = list;
+
+    // Honor the header circle switcher: when one specific circle is selected,
+    // only that circle is listed. Empty means every circle in role scope.
+    final scopedCircle = (circleId ?? state.selectedCircle ?? '').trim();
+    if (scopedCircle.isNotEmpty) {
+      result = result.where((c) => c.id.trim() == scopedCircle).toList();
+    }
 
     if (query.trim().isNotEmpty) {
       final cleanQuery = query.toLowerCase().trim();

@@ -266,11 +266,11 @@ class CircleCadenceModel {
         ? calSettings!['meeting_repeat'] as Map
         : null;
     final calSchedule = (calendar?['meeting_schedule'] is List && (calendar!['meeting_schedule'] as List).isNotEmpty)
-        ? (calendar!['meeting_schedule'] as List).first as Map
+        ? (calendar['meeting_schedule'] as List).first as Map
         : ((calendar?['meetings'] is List && (calendar!['meetings'] as List).isNotEmpty)
-            ? (calendar!['meetings'] as List).first as Map
+            ? (calendar['meetings'] as List).first as Map
             : ((calendar?['calendar_meetings'] is List && (calendar!['calendar_meetings'] as List).isNotEmpty)
-                ? (calendar!['calendar_meetings'] as List).first as Map
+                ? (calendar['calendar_meetings'] as List).first as Map
                 : null));
 
     final freqRaw = data['frequency']?.toString() ??

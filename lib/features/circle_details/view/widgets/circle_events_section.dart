@@ -162,7 +162,7 @@ class _CircleEventsSectionState extends State<CircleEventsSection> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          circle!.effectiveCadenceText,
+                          circle.effectiveCadenceText,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

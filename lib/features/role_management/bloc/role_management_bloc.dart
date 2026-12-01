@@ -9,6 +9,10 @@ import 'role_management_state.dart';
 class RoleManagementBloc extends Bloc<RoleManagementEvent, RoleManagementState> {
   final RoleMatrixRepository _roleMatrixRepository;
 
+  /// Last server-confirmed capability set per role id, so Save only sends
+  /// roles that were actually changed.
+  final Map<String, Set<String>> _savedCapabilities = {};
+
   RoleManagementBloc({RoleMatrixRepository? roleMatrixRepository})
       : _roleMatrixRepository = roleMatrixRepository ?? RoleMatrixRepositoryImpl(),
         super(const RoleManagementState()) {
@@ -36,7 +40,9 @@ class RoleManagementBloc extends Bloc<RoleManagementEvent, RoleManagementState> 
       final roles = response.data?.roles ?? const [];
       final capabilities = response.data?.capabilities ?? const [];
 
+      _savedCapabilities.clear();
       for (final rp in roles) {
+        _savedCapabilities[rp.role.id] = rp.enabledCapabilityIds.toSet();
         SessionManager().updateRoleCapabilitiesMatrix(
           rp.role.id,
           rp.enabledCapabilityIds,
@@ -226,10 +232,18 @@ class RoleManagementBloc extends Bloc<RoleManagementEvent, RoleManagementState> 
     emit(state.copyWith(isSaving: true, errorMessage: '', saveSuccess: false));
     try {
       for (final rp in state.rolesPermissions) {
+        final current = rp.enabledCapabilityIds.toSet();
+        final saved = _savedCapabilities[rp.role.id];
+        if (saved != null &&
+            saved.length == current.length &&
+            saved.containsAll(current)) {
+          continue;
+        }
         await _roleMatrixRepository.updateRoleCapabilities(
           roleId: rp.role.id,
           enabledCapabilities: rp.enabledCapabilityIds,
         );
+        _savedCapabilities[rp.role.id] = current;
         SessionManager().updateRoleCapabilitiesMatrix(
           rp.role.id,
           rp.enabledCapabilityIds,
