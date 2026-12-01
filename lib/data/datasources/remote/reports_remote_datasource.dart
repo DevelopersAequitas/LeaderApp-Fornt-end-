@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_response.dart';
@@ -286,6 +287,29 @@ class ReportsRemoteDataSource {
   }
 
   /// Fetches a dynamic download URL for a generated report.
+  /// Downloads the server-rendered report PDF with the signed-in session.
+  /// Returns null unless the response is a real PDF document.
+  Future<List<int>?> downloadReportPdfBytes(String reportId) async {
+    try {
+      final res = await _apiClient.dio.get<List<int>>(
+        ApiEndpoints.reportFile(reportId),
+        queryParameters: const {'download': '1'},
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: const {'Accept': 'application/pdf'},
+          receiveTimeout: const Duration(seconds: 60),
+        ),
+      );
+      final bytes = res.data;
+      if (bytes == null || bytes.length < 5) return null;
+      // Every PDF starts with "%PDF-"; anything else (an error page or JSON) is rejected.
+      if (String.fromCharCodes(bytes.take(5)) != '%PDF-') return null;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<ApiResponse<ReportDownloadModel>> getReportDownloadUrl(String reportId) async {
     ReportDownloadModel parseDownload(dynamic json) {
       if (json is String && json.startsWith('http')) {

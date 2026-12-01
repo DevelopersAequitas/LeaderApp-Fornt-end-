@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/helpers/session_manager.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/gradient_widgets.dart';
@@ -212,27 +211,42 @@ class ReportExportService {
   static Future<void> downloadPdf(BuildContext context, ReportModel report) async {
     if (!canExport) return;
     try {
+      final safeCircle = (report.circleName.isNotEmpty ? report.circleName : 'circle')
+          .replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+
+      // 1. The server-rendered PDF, downloaded inside this app with the signed-in
+      //    session. Never hand the report URL to Android: other installed apps
+      //    claim that domain, and the endpoint needs this app's sign-in anyway.
       if (report.id.isNotEmpty) {
-        final res = await ReportsRepositoryImpl().getReportDownloadUrl(report.id);
-        if (res.success && res.data != null && res.data!.downloadUrl.isNotEmpty) {
-          final uri = Uri.tryParse(res.data!.downloadUrl);
-          if (uri != null) {
-            bool launched = false;
-            try {
-              launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (_) {}
-            if (launched && context.mounted) {
-              _showPdfNoticeBottomSheet(
-                context: context,
-                report: report,
-                url: res.data!.downloadUrl,
-              );
-              return;
-            }
+        final pdfBytes = await ReportsRepositoryImpl().downloadReportPdfBytes(report.id);
+        if (pdfBytes != null) {
+          final pdfName = '${safeCircle}_report_$stamp.pdf';
+          final savedPdf = await NativeFileExportHelper.saveFileToDownloads(
+            fileName: pdfName,
+            bytes: pdfBytes,
+            mimeType: 'application/pdf',
+          );
+          await NativeFileExportHelper.openFile(
+            fileName: pdfName,
+            bytes: pdfBytes,
+            mimeType: 'application/pdf',
+          );
+          if (context.mounted) {
+            _showPdfNoticeBottomSheet(
+              context: context,
+              report: report,
+              fileName: pdfName,
+              fileBytes: pdfBytes,
+              mimeType: 'application/pdf',
+              savedLocation: savedPdf,
+            );
           }
+          return;
         }
       }
 
+      // 2. Fallback: a printable HTML report generated on the device.
       List<ReportPeerRosterItem> targetPeers = report.peersRoster;
       if (targetPeers.isEmpty) {
         targetPeers = await fetchLivePeersForReport(report);
@@ -240,9 +254,7 @@ class ReportExportService {
 
       final htmlContent = _generateReportHtml(report, targetPeers);
       final htmlBytes = utf8.encode(htmlContent);
-      final safeCircle = (report.circleName.isNotEmpty ? report.circleName : 'circle')
-          .replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
-      final fileName = '${safeCircle}_report_${DateTime.now().millisecondsSinceEpoch}.html';
+      final fileName = '${safeCircle}_report_$stamp.html';
 
       // 1. Save HTML to Downloads folder
       final savedLocation = await NativeFileExportHelper.saveFileToDownloads(
@@ -263,7 +275,8 @@ class ReportExportService {
           context: context,
           report: report,
           fileName: fileName,
-          htmlBytes: htmlBytes,
+          fileBytes: htmlBytes,
+          mimeType: 'text/html',
           savedLocation: savedLocation,
         );
       }
@@ -513,9 +526,9 @@ class ReportExportService {
   static void _showPdfNoticeBottomSheet({
     required BuildContext context,
     required ReportModel report,
-    String? url,
     String? fileName,
-    List<int>? htmlBytes,
+    List<int>? fileBytes,
+    String mimeType = 'application/pdf',
     String? savedLocation,
   }) {
     showModalBottomSheet(
@@ -581,14 +594,14 @@ class ReportExportService {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (fileName != null && htmlBytes != null) ...[
+                if (fileName != null && fileBytes != null) ...[
                   ElevatedButton.icon(
                     onPressed: () {
                       Navigator.of(ctx).pop();
                       NativeFileExportHelper.openFile(
                         fileName: fileName,
-                        bytes: htmlBytes,
-                        mimeType: 'text/html',
+                        bytes: fileBytes,
+                        mimeType: mimeType,
                       );
                     },
                     icon: const Icon(Icons.open_in_browser_rounded, size: 18),
@@ -609,8 +622,8 @@ class ReportExportService {
                       Navigator.of(ctx).pop();
                       NativeFileExportHelper.shareFile(
                         fileName: fileName,
-                        bytes: htmlBytes,
-                        mimeType: 'text/html',
+                        bytes: fileBytes,
+                        mimeType: mimeType,
                       );
                     },
                     icon: const Icon(Icons.share_rounded, size: 18),

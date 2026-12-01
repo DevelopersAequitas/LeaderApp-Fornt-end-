@@ -159,6 +159,7 @@ abstract class ApiEndpoints {
   static String get reportsExport => '$baseUrl/leader/reports/export';
   static String reportDownload(String id) =>
       '$baseUrl/leader/reports/$id/download';
+  static String reportFile(String id) => '$baseUrl/leader/reports/$id/file';
 
   // --- 7. Referrals, Testimonials & Coins ---
   static String get referrals => '$baseUrl/leader/referrals';

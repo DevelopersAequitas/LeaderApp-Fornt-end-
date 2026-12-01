@@ -5,7 +5,9 @@ import '../../../core/theme/app_colors.dart';
 import '../bloc/reports_bloc.dart';
 import '../bloc/reports_event.dart';
 import '../bloc/reports_state.dart';
+import 'services/report_export_service.dart';
 import 'widgets/report_history_section.dart';
+import 'widgets/reports_export_section.dart';
 import 'widgets/report_submit_section.dart';
 import 'widgets/reports_shimmer_skeleton.dart';
 import 'widgets/reports_tab_selector.dart';
@@ -194,7 +196,14 @@ class _ReportsContentState extends State<_ReportsContent> {
                       includePeerWithActivities: state.includePeerWithActivities,
                       onToggleIncludePeerWithActivities: (inc) => bloc.add(ToggleIncludePeerWithActivities(inc)),
                     )
-                  else
+                  else ...[
+                    // Direct export (no submitted report needed): Super Admin only.
+                    if (ReportExportService.canExport)
+                      ReportsExportSection(
+                        scopeName: state.circleName,
+                        circleId: state.selectedCircleId,
+                        submittedReports: state.submittedReports,
+                      ),
                     ReportHistorySection(
                       reports: state.submittedReports,
                       attendanceTrend: state.attendanceTrend,
@@ -206,6 +215,7 @@ class _ReportsContentState extends State<_ReportsContent> {
                       onFilterStatusChanged: (status) => bloc.add(FilterReportsByStatus(status)),
                       onCircleChanged: (circle) => bloc.add(ChangeSelectedCircle(circle)),
                     ),
+                  ],
                 ],
               ),
             ),

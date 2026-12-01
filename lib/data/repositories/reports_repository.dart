@@ -31,6 +31,7 @@ abstract class ReportsRepository {
   Future<ApiResponse<List<ReportsChartPoint>>> getAttendanceTrend({String? circleId});
   Future<ApiResponse<Map<String, dynamic>>> exportReports({required String format, String? circleId});
   Future<ApiResponse<ReportDownloadModel>> getReportDownloadUrl(String reportId);
+  Future<List<int>?> downloadReportPdfBytes(String reportId);
 }
 
 class ReportsRepositoryImpl implements ReportsRepository {
@@ -175,5 +176,10 @@ class ReportsRepositoryImpl implements ReportsRepository {
   @override
   Future<ApiResponse<ReportDownloadModel>> getReportDownloadUrl(String reportId) async {
     return _remoteDataSource.getReportDownloadUrl(reportId);
+  }
+
+  @override
+  Future<List<int>?> downloadReportPdfBytes(String reportId) {
+    return _remoteDataSource.downloadReportPdfBytes(reportId);
   }
 }
