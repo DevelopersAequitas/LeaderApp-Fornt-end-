@@ -14,6 +14,28 @@ import 'money.dart';
 /// This class is a foundation: it is **not wired into screens yet**, so
 /// existing output (e.g. `₹13L`) is unchanged.
 class AppFormatters {
+  /// Formats a plain numeric rupee string (e.g. "500000") as "₹5L". Values the
+  /// backend already formatted (containing a symbol or suffix) pass through.
+  static String rupeeDisplay(String raw) {
+    final text = raw.trim();
+    final number = RegExp(r'^\d+(\.\d+)?$').hasMatch(text)
+        ? double.tryParse(text)
+        : null;
+    if (number == null) return text;
+    String trim(double v, int d) =>
+        v.toStringAsFixed(d).replaceFirst(RegExp(r'\.?0+$'), '');
+    if (number >= 10000000) return '₹${trim(number / 10000000, 2)}Cr';
+    if (number >= 100000) return '₹${trim(number / 100000, 1)}L';
+    return '₹${NumberFormat.decimalPattern('en_IN').format(number)}';
+  }
+
+  /// Backend still sends the legacy designation value for regular peers;
+  /// show it with the brand term. Other designations pass through unchanged.
+  static String displayDesignation(String? raw) {
+    final value = (raw ?? '').trim();
+    return value.toLowerCase() == 'member' ? 'Peer' : value;
+  }
+
   const AppFormatters({this.localeName = 'en'});
 
   final String localeName;

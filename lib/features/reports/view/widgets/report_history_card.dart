@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/gradient_widgets.dart';
@@ -117,13 +118,13 @@ class ReportHistoryCard extends StatelessWidget {
                     _metricChip(
                       icon: Icons.currency_rupee_rounded,
                       label: 'Deals',
-                      value: r.dealsClosedValue!,
+                      value: AppFormatters.rupeeDisplay(r.dealsClosedValue!),
                     ),
                   if (r.totalRevenue?.isNotEmpty == true)
                     _metricChip(
                       icon: Icons.trending_up_rounded,
                       label: 'Revenue',
-                      value: r.totalRevenue!,
+                      value: AppFormatters.rupeeDisplay(r.totalRevenue!),
                     ),
                 ],
               ),

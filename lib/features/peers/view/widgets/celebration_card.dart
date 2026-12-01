@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -29,7 +30,7 @@ class CelebrationCard extends StatelessWidget {
     // 1. Designation & Company subtitle
     final displayDesignation = celebration.designation != null &&
             celebration.designation!.trim().isNotEmpty
-        ? (celebration.designation!.trim().toLowerCase() == 'member' ? 'Peer' : celebration.designation!.trim())
+        ? AppFormatters.displayDesignation(celebration.designation)
         : '';
     final displayCompany = celebration.company.trim();
 

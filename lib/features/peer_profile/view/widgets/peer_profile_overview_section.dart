@@ -38,6 +38,12 @@ class PeerProfileOverviewSection extends StatelessWidget {
   });
 
   String _formatCompactNumber(int value) {
+    if (value >= 1000000000000) {
+      return '${(value / 1000000000000.0).toStringAsFixed(1)}T';
+    }
+    if (value >= 1000000000) {
+      return '${(value / 1000000000.0).toStringAsFixed(1)}B';
+    }
     if (value >= 1000000) {
       final inM = value / 1000000.0;
       return '${inM.toStringAsFixed(inM.truncateToDouble() == inM ? 0 : 1)}M';

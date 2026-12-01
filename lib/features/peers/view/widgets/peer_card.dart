@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_color.dart';
@@ -34,7 +35,7 @@ class PeerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayDesignation = peer.designation != null &&
             peer.designation!.trim().isNotEmpty
-        ? (peer.designation!.trim().toLowerCase() == 'member' ? 'Peer' : peer.designation!.trim())
+        ? AppFormatters.displayDesignation(peer.designation)
         : '';
     final displayCompany = peer.company.trim();
 

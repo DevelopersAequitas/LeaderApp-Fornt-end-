@@ -101,7 +101,6 @@ class ReportsHistoryFilters extends StatelessWidget {
             items: statusFilters,
             selected: filterStatus,
             onSelected: onFilterStatusChanged,
-            isCircle: true,
           ),
         ],
       ),

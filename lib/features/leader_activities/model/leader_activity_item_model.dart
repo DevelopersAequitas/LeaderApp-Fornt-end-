@@ -841,6 +841,7 @@ class LeaderActivityItemModel {
 
     final peerName = (fromPeer['name'] ??
             json['peer_name'] ??
+            json['applicant_name'] ??
             json['author_name'] ??
             json['name'] ??
             'Peer')
@@ -892,6 +893,7 @@ class LeaderActivityItemModel {
         'Activity Record';
 
     final rawDesc = json['description'] ??
+        json['details'] ??
         json['story'] ??
         json['story_to_share'] ??
         json['content'] ??
@@ -931,7 +933,11 @@ class LeaderActivityItemModel {
               json['created_at'] ??
               '')
           .toString(),
-      badgeLabel: json['badge_label']?.toString(),
+      badgeLabel: (json['badge_label'] ??
+              (json['score'] != null
+                  ? '${json['score']} pts${json['percentage'] != null ? ' (${json['percentage']}%)' : ''}'
+                  : null))
+          ?.toString(),
       amount: rawAmount?.toString(),
       peerId: peerId,
       peerName: peerName,

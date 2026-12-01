@@ -35,10 +35,7 @@ const Map<String, Map<String, String>> _allowedLibExact = {
         'matches backend event title to choose an icon; never displayed',
   },
   // Backend-supplied legacy designation value matched so the UI shows "Peer".
-  'lib/features/peers/view/widgets/peer_card.dart': {
-    'member': 'matches legacy backend designation to display "Peer"; never displayed',
-  },
-  'lib/features/peers/view/widgets/celebration_card.dart': {
+  'lib/core/formatting/app_formatters.dart': {
     'member': 'matches legacy backend designation to display "Peer"; never displayed',
   },
   // Backend JSON key in payload parser.

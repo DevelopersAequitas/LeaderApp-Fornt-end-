@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_color.dart';
@@ -93,7 +94,8 @@ class LeaderActivityItemCard extends StatelessWidget {
         item.peerId.trim().isNotEmpty || item.peerName.trim().isNotEmpty;
     final displayName = _formatDisplayName(item.peerName);
     final designationAndCompany = [
-      if (item.designation.trim().isNotEmpty) item.designation.trim(),
+      if (item.designation.trim().isNotEmpty)
+        AppFormatters.displayDesignation(item.designation),
       if (item.company.trim().isNotEmpty) item.company.trim(),
     ].join(' · ');
     final statusLabel = _formatStatusText(item.status);

@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/helpers/session_manager.dart';
@@ -53,10 +54,11 @@ class PeerProfileHeroCard extends StatelessWidget {
     final fullName =
         (idInfo?.fullName.isNotEmpty == true ? idInfo!.fullName : peer.name)
             .trim();
-    final designation = (idInfo?.designation.isNotEmpty == true
-            ? idInfo!.designation
-            : (peer.designation ?? ''))
-        .trim();
+    final designation = AppFormatters.displayDesignation(
+      idInfo?.designation.isNotEmpty == true
+          ? idInfo!.designation
+          : (peer.designation ?? ''),
+    );
     final company = (idInfo?.companyName.isNotEmpty == true
             ? idInfo!.companyName
             : peer.company)
