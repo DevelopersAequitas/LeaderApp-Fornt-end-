@@ -56,6 +56,41 @@ class UserSession {
     this.customRoleLabel,
   });
 
+  /// Copy that keeps every other field (profile edits must not wipe the session).
+  UserSession copyWith({
+    String? name,
+    String? phone,
+    String? companyName,
+    String? profilePhotoUrl,
+    String? avatarUrl,
+  }) {
+    return UserSession(
+      id: id,
+      name: name ?? this.name,
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      phone: phone ?? this.phone,
+      companyName: companyName ?? this.companyName,
+      company: company,
+      city: city,
+      location: location,
+      designation: designation,
+      businessCategory: businessCategory,
+      industry: industry,
+      level4Category: level4Category,
+      profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      lifeImpact: lifeImpact,
+      role: role,
+      regionalScope: regionalScope,
+      managedCircles: managedCircles,
+      memberSince: memberSince,
+      capabilitiesCount: capabilitiesCount,
+      customRoleLabel: customRoleLabel,
+    );
+  }
+
   factory UserSession.fromJson(Map<String, dynamic> json) {
     final rawRole = (json['role'] as String? ?? '').trim();
     final customRole = (json['custom_role_label'] as String? ?? '').trim();

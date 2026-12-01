@@ -56,18 +56,11 @@ class AuthRepositoryImpl implements AuthRepository {
     if (response.success && response.data != null) {
       // Refresh local user session with updated name/phone/bio if present
       final current = SessionManager().currentSession;
-      final updatedSession = UserSession(
-        id: current.id,
-        name: response.data!['name']?.toString() ?? current.name,
-        email: current.email,
-        phone: response.data!['phone']?.toString() ?? current.phone,
-        role: current.role,
-        regionalScope: current.regionalScope,
-        managedCircles: current.managedCircles,
-        memberSince: current.memberSince,
-        capabilitiesCount: current.capabilitiesCount,
-        customRoleLabel: current.customRoleLabel,
-        avatarUrl: response.data!['avatar_url']?.toString() ?? current.avatarUrl,
+      final updatedSession = current.copyWith(
+        name: response.data!['name']?.toString(),
+        phone: response.data!['phone']?.toString(),
+        companyName: response.data!['company_name']?.toString(),
+        avatarUrl: response.data!['avatar_url']?.toString(),
       );
       await SessionManager().setAuthSession(
         token: SessionManager().authToken ?? '',
@@ -84,18 +77,10 @@ class AuthRepositoryImpl implements AuthRepository {
     final response = await _remoteDataSource.uploadAvatar(filePath);
     if (response.success && response.data != null && response.data!['avatar_url'] != null) {
       final current = SessionManager().currentSession;
-      final updatedSession = UserSession(
-        id: current.id,
-        name: current.name,
-        email: current.email,
-        phone: current.phone,
-        role: current.role,
-        regionalScope: current.regionalScope,
-        managedCircles: current.managedCircles,
-        memberSince: current.memberSince,
-        capabilitiesCount: current.capabilitiesCount,
-        customRoleLabel: current.customRoleLabel,
-        avatarUrl: response.data!['avatar_url'].toString(),
+      final newUrl = response.data!['avatar_url'].toString();
+      final updatedSession = current.copyWith(
+        avatarUrl: newUrl,
+        profilePhotoUrl: newUrl,
       );
       await SessionManager().setAuthSession(
         token: SessionManager().authToken ?? '',

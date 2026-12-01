@@ -637,7 +637,17 @@ class ReportExportService {
     return _generateCsvData(report, peers);
   }
 
-  static String _escapeCsv(String val) {
+  /// Escapes text for safe inclusion in the exported HTML report.
+  static String _h(String value) => value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+
+  static String _escapeCsv(String raw) {
+    // Neutralise spreadsheet formula injection (=, +, -, @, tab, CR at the start).
+    final val = RegExp(r'^([=+@\t\r]|-.)').hasMatch(raw) ? "'$raw" : raw;
     if (val.contains(',') || val.contains('"') || val.contains('\n') || val.contains('\r')) {
       return '"${val.replaceAll('"', '""')}"';
     }
@@ -696,11 +706,11 @@ class ReportExportService {
 
     final peerRows = peers.map((p) => '''
       <tr>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; font-weight: 500;">${p.name.isNotEmpty ? p.name : p.company}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #475569;">${p.company}${p.designation.isNotEmpty ? " &bull; ${p.designation}" : ""}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0;"><span style="display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; background: #F1F5F9; color: #334155;">${p.status}</span></td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: center; font-weight: 600;">${p.attendance}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: right; font-weight: 600; color: #16A34A;">${p.dealsClosed}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; font-weight: 500;">${_h(p.name.isNotEmpty ? p.name : p.company)}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #475569;">${_h(p.company)}${p.designation.isNotEmpty ? " &bull; ${_h(p.designation)}" : ""}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0;"><span style="display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; background: #F1F5F9; color: #334155;">${_h(p.status)}</span></td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: center; font-weight: 600;">${_h(p.attendance)}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: right; font-weight: 600; color: #16A34A;">${_h(p.dealsClosed)}</td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: center;">${p.p2pCount}</td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: center;">${p.referralsCount}</td>
       </tr>
@@ -878,8 +888,8 @@ class ReportExportService {
   <div class="content-wrap">
     <h1>$title</h1>
     <div class="meta">
-      Period: <strong>${report.formattedDisplayDate.isNotEmpty ? report.formattedDisplayDate : (report.period ?? report.date)}</strong> &bull; Type: <strong>${report.type}</strong> &bull; Status: <strong>${report.status}</strong><br>
-      Submitted By: <strong>${report.author}</strong> (${report.authorRole})${report.formattedSubmittedAt.isNotEmpty ? '<br>Submission Time: <strong>${report.formattedSubmittedAt}</strong>' : ''}
+      Period: <strong>${_h(report.formattedDisplayDate.isNotEmpty ? report.formattedDisplayDate : (report.period ?? report.date))}</strong> &bull; Type: <strong>${_h(report.type)}</strong> &bull; Status: <strong>${_h(report.status)}</strong><br>
+      Submitted By: <strong>${_h(report.author)}</strong> (${_h(report.authorRole)})${report.formattedSubmittedAt.isNotEmpty ? '<br>Submission Time: <strong>${report.formattedSubmittedAt}</strong>' : ''}
     </div>
 
     <div class="grid">
@@ -889,20 +899,20 @@ class ReportExportService {
       </div>
       <div class="card">
         <div class="card-label">Deals Closed</div>
-        <div class="card-val">${report.dealsClosedValue ?? "-"}</div>
+        <div class="card-val">${_h(report.dealsClosedValue ?? "-")}</div>
       </div>
       <div class="card">
         <div class="card-label">Revenue Generated</div>
-        <div class="card-val">${report.totalRevenue ?? "-"}</div>
+        <div class="card-val">${_h(report.totalRevenue ?? "-")}</div>
       </div>
     </div>
 
     <div class="section-title">Executive Summary</div>
-    <div class="box">${report.content.isNotEmpty ? report.content : "No executive summary notes provided."}</div>
+    <div class="box">${_h(report.content.isNotEmpty ? report.content : "No executive summary notes provided.")}</div>
 
-    ${report.highlights?.isNotEmpty == true ? '<div class="section-title">Key Highlights</div><div class="box">${report.highlights!}</div>' : ''}
-    ${report.challengesFaced?.isNotEmpty == true ? '<div class="section-title">Challenges Faced</div><div class="box">${report.challengesFaced!}</div>' : ''}
-    ${report.actionItems?.isNotEmpty == true ? '<div class="section-title">Action Items & Next Steps</div><div class="box">${report.actionItems!}</div>' : ''}
+    ${report.highlights?.isNotEmpty == true ? '<div class="section-title">Key Highlights</div><div class="box">${_h(report.highlights!)}</div>' : ''}
+    ${report.challengesFaced?.isNotEmpty == true ? '<div class="section-title">Challenges Faced</div><div class="box">${_h(report.challengesFaced!)}</div>' : ''}
+    ${report.actionItems?.isNotEmpty == true ? '<div class="section-title">Action Items & Next Steps</div><div class="box">${_h(report.actionItems!)}</div>' : ''}
 
     <div class="section-title">Peer Roster & Individual Contributions (${peers.length} Peers)</div>
     <div class="table-container">

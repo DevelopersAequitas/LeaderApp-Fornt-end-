@@ -1,3 +1,5 @@
+import 'package:leaderapp/core/enums/user_role.dart';
+import 'package:leaderapp/core/helpers/session_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/repositories/circulars_repository.dart';
 import '../model/circular_model.dart';
@@ -70,21 +72,41 @@ class CircularsBloc extends Bloc<CircularsEvent, CircularsState> {
 
   Future<void> _onPublishCircular(
       PublishCircularEvent event, Emitter<CircularsState> emit) async {
-    emit(state.copyWith(isPublishing: true));
+    final role = SessionManager().currentRole;
+    final allowed = role == UserRole.superAdmin ||
+        role == UserRole.countryDirector ||
+        role == UserRole.districtExecDirector ||
+        role == UserRole.industryDirector;
+    if (!allowed) {
+      emit(state.copyWith(
+        errorMessage: 'You do not have permission to publish circulars.',
+      ));
+      return;
+    }
 
-    // Optimistically insert locally into memory
-    final updatedAll = List<CircularModel>.from(state.allCirculars)..insert(0, event.circular);
-    final filtered = _applyFilters(updatedAll, state.selectedPriority, state.searchQuery);
-
-    emit(state.copyWith(
-      allCirculars: updatedAll,
-      filteredCirculars: filtered,
-      successMessage: 'Circular broadcasted successfully!',
-    ));
+    emit(state.copyWith(isPublishing: true, errorMessage: ''));
 
     try {
-      await _circularsRepository.publishCircular(event.circular);
-      emit(state.copyWith(isPublishing: false));
+      final response = await _circularsRepository.publishCircular(event.circular);
+      if (!response.success) {
+        emit(state.copyWith(
+          isPublishing: false,
+          errorMessage: response.message ?? 'Unable to publish the circular.',
+        ));
+        return;
+      }
+
+      // Show the circular immediately only after the server accepted it.
+      final updatedAll = List<CircularModel>.from(state.allCirculars)
+        ..insert(0, event.circular);
+      final filtered = _applyFilters(
+          updatedAll, state.selectedPriority, state.searchQuery);
+      emit(state.copyWith(
+        isPublishing: false,
+        allCirculars: updatedAll,
+        filteredCirculars: filtered,
+        successMessage: 'Circular broadcasted successfully!',
+      ));
     } catch (e) {
       emit(state.copyWith(isPublishing: false, errorMessage: e.toString()));
     }
