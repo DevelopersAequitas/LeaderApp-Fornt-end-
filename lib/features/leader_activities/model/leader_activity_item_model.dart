@@ -874,7 +874,7 @@ class LeaderActivityItemModel {
     final category = (fromPeer['category_level4'] ??
             json['category_level4'] ??
             json['category'] ??
-            'Business Services')
+            '')
         .toString();
 
     final circleName =

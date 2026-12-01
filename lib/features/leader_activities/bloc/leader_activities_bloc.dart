@@ -607,7 +607,7 @@ class LeaderActivitiesBloc
                     company: m.circleName,
                     category: m.categoryLevel4.isNotEmpty
                         ? m.categoryLevel4
-                        : 'Business Services',
+                        : '',
                     circleName: m.circleName,
                     targetPeerName: m.targetPeerName,
                   ),

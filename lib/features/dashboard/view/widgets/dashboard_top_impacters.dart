@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/helpers/session_manager.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_color.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -135,17 +134,6 @@ class DashboardTopImpacters extends StatelessWidget {
         bottom: isLast ? const Radius.circular(AppSpacing.radiusMd) : Radius.zero,
       ),
       onTap: () {
-        final session = SessionManager().currentSession;
-        final String rawCircleName = metrics?.circleName ?? '';
-        final bool isPlaceholder =
-            rawCircleName.toLowerCase().contains('enter ') ||
-            rawCircleName.isEmpty;
-        final String activeCircle = !isPlaceholder
-            ? rawCircleName
-            : (selectedCircle ??
-                (session.managedCircles.isNotEmpty
-                    ? session.managedCircles.first
-                    : session.regionalScope));
 
         final peer = PeerModel(
           id: impacter.id,
@@ -153,7 +141,7 @@ class DashboardTopImpacters extends StatelessWidget {
           name: impacter.name,
           avatarUrl: impacter.avatarUrl,
           company: impacter.company,
-          circle: impacter.circle.isNotEmpty ? impacter.circle : activeCircle,
+          circle: impacter.circle,
           circleId: impacter.circleId,
           location: impacter.location,
           tags: impacter.tags,
