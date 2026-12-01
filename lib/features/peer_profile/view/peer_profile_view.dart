@@ -29,6 +29,7 @@ import 'widgets/peer_profile_life_impact_section.dart';
 import 'widgets/peer_profile_organization_section.dart';
 import 'widgets/peer_profile_overview_section.dart';
 import 'widgets/peer_profile_performance_section.dart';
+import 'widgets/peer_profile_forms_section.dart';
 import 'widgets/peer_profile_posts_section.dart';
 import 'widgets/peer_profile_shimmer_skeleton.dart';
 
@@ -338,6 +339,8 @@ class _PeerProfileContentState extends State<_PeerProfileContent> {
                 postsCount: details.posts.length,
               ),
         );
+      case PeerProfileSection.forms:
+        return PeerProfileFormsSection(forms: details.formsSummary);
       case PeerProfileSection.activity:
         return PeerProfileActivitySection(
           peer: displayPeer,

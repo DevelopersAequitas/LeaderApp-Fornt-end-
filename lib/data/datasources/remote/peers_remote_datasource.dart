@@ -160,6 +160,22 @@ class PeersRemoteDataSource {
     );
   }
 
+  /// Forms the member submitted in the Peers Global app, with review counts.
+  Future<ApiResponse<List<PeerFormSummaryModel>>> getMemberFormsSummary(
+    String memberId,
+  ) async {
+    if (!_isValidId(memberId)) {
+      return const ApiResponse<List<PeerFormSummaryModel>>(
+        success: false,
+        message: 'Invalid peer identifier',
+      );
+    }
+    return _apiClient.get<List<PeerFormSummaryModel>>(
+      ApiEndpoints.memberSpecificActivity(memberId.trim(), 'forms-summary'),
+      fromJsonT: PeerFormSummaryModel.listFromJson,
+    );
+  }
+
   /// Fetches peers introduced by a specific member.
   Future<ApiResponse<List<PeerModel>>> getIntroducedPeers(
     String memberId,

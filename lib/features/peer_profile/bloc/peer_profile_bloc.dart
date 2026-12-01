@@ -246,6 +246,16 @@ class PeerProfileBloc extends Bloc<PeerProfileEvent, PeerProfileState> {
           } catch (_) {}
         }
 
+        // Forms submitted in the Peers Global app (certifications, visitor
+        // registrations, applications, ...). Optional: hidden if unavailable.
+        try {
+          final formsRes =
+              await _peersRepository.getMemberFormsSummary(currentPeer.id.trim());
+          if (formsRes.success && formsRes.data != null) {
+            details = details.copyWith(formsSummary: formsRes.data!);
+          }
+        } catch (_) {}
+
         if (details.meetings.isEmpty) {
           try {
             final meetingsRes =

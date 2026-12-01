@@ -14,6 +14,7 @@ enum PeerProfileSection {
   collaborations('Collaborations', Icons.handshake_outlined),
   lifeImpact('Life Impact', Icons.volunteer_activism_outlined),
   performance('Performance', Icons.insights_outlined),
+  forms('Forms & Applications', Icons.assignment_outlined),
   activity('Activity', Icons.timeline_rounded);
 
   final String label;
@@ -79,6 +80,10 @@ class PeerProfilePresenter {
         details.testimonials.isNotEmpty ||
         details.posts.isNotEmpty) {
       sections.add(PeerProfileSection.performance);
+    }
+
+    if (details.formsSummary.isNotEmpty) {
+      sections.add(PeerProfileSection.forms);
     }
 
     if (details.timeline.isNotEmpty || details.activities.isNotEmpty) {

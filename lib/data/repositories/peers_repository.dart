@@ -101,6 +101,7 @@ abstract class PeersRepository {
     String? search,
   });
   Future<ApiResponse<List<PeerModel>>> getIntroducedPeers(String memberId);
+  Future<ApiResponse<List<PeerFormSummaryModel>>> getMemberFormsSummary(String memberId);
   Future<ApiResponse<List<MemberEventItemModel>>> getMemberEvents(
     String memberId, {
     int page = 1,
@@ -523,6 +524,11 @@ class PeersRepositoryImpl implements PeersRepository {
   @override
   Future<ApiResponse<List<PeerModel>>> getIntroducedPeers(String memberId) async {
     return _remoteDataSource.getIntroducedPeers(memberId);
+  }
+
+  @override
+  Future<ApiResponse<List<PeerFormSummaryModel>>> getMemberFormsSummary(String memberId) {
+    return _remoteDataSource.getMemberFormsSummary(memberId);
   }
 
   @override

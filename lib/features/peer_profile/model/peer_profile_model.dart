@@ -1,5 +1,8 @@
 import '../../../../core/utils/date_time_utils.dart';
+import 'peer_forms_summary_model.dart';
 import 'peer_profile_sections_model.dart';
+
+export 'peer_forms_summary_model.dart';
 /// Model representing a P2P or circle meeting item in peer profile.
 class PeerMeetingModel {
   final String id;
@@ -498,7 +501,11 @@ class PeerProfileDetailModel {
   final PeerComplianceInfoModel? compliance;
   final List<PeerTimelineEventModel> timeline;
 
+  /// Forms submitted in the Peers Global app, with review counts.
+  final List<PeerFormSummaryModel> formsSummary;
+
   const PeerProfileDetailModel({
+    this.formsSummary = const [],
     this.bio = '',
     this.birthday = '',
     this.anniversary = '',
@@ -822,8 +829,10 @@ class PeerProfileDetailModel {
     PeerPerformanceInfoModel? performance,
     PeerComplianceInfoModel? compliance,
     List<PeerTimelineEventModel>? timeline,
+    List<PeerFormSummaryModel>? formsSummary,
   }) {
     return PeerProfileDetailModel(
+      formsSummary: formsSummary ?? this.formsSummary,
       bio: bio ?? this.bio,
       birthday: birthday ?? this.birthday,
       anniversary: anniversary ?? this.anniversary,
