@@ -29,6 +29,22 @@ class AppFormatters {
     return '₹${NumberFormat.decimalPattern('en_IN').format(number)}';
   }
 
+  /// One name format for every peer card in the app: trimmed, single-spaced and
+  /// title-cased when the source is ALL CAPS or all lowercase.
+  static String displayName(String? raw, {String fallback = 'Peer'}) {
+    final trimmed = (raw ?? '').trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (trimmed.isEmpty) return fallback;
+    final needsCasing = trimmed == trimmed.toUpperCase() ||
+        trimmed == trimmed.toLowerCase();
+    if (!needsCasing) return trimmed;
+    return trimmed
+        .split(' ')
+        .map((w) => w.length == 1
+            ? w.toUpperCase()
+            : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+        .join(' ');
+  }
+
   /// Backend still sends the legacy designation value for regular peers;
   /// show it with the brand term. Other designations pass through unchanged.
   static String displayDesignation(String? raw) {

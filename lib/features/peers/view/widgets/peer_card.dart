@@ -99,7 +99,7 @@ class PeerCard extends StatelessWidget {
               children: [
                 // 1. Avatar (38px matching Peers Global Unity)
                 InitialsAvatar(
-                  name: peer.name.toUpperCase(),
+                  name: AppFormatters.displayName(peer.name),
                   imageUrl: peer.avatarUrl,
                   radius: 19,
                   backgroundColor: AppColor.primaryBlue,
@@ -116,7 +116,7 @@ class PeerCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              peer.name.toUpperCase(),
+                              AppFormatters.displayName(peer.name),
                               style: const TextStyle(
                                 color: AppColor.lightTextPrimary,
                                 fontSize: 12.5,

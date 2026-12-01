@@ -1,3 +1,4 @@
+import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -47,7 +48,7 @@ class ReportPeerRosterTile extends StatelessWidget {
                 Row(
                   children: [
                     InitialsAvatar(
-                      name: peer.name.toUpperCase(),
+                      name: AppFormatters.displayName(peer.name),
                       imageUrl: peer.avatarUrl,
                       radius: 20,
                       backgroundColor: AppColors.primary,
@@ -59,7 +60,7 @@ class ReportPeerRosterTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            peer.name.toUpperCase(),
+                            AppFormatters.displayName(peer.name),
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.text),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

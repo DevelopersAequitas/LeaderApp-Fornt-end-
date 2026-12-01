@@ -27,19 +27,7 @@ class LeaderActivityItemCard extends StatelessWidget {
   });
 
   static String _formatDisplayName(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) return 'Peer';
-    if (trimmed == trimmed.toUpperCase() && trimmed.length > 2) {
-      return trimmed
-          .split(RegExp(r'\s+'))
-          .map((w) {
-            if (w.isEmpty) return '';
-            if (w.length == 1) return w.toUpperCase();
-            return '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}';
-          })
-          .join(' ');
-    }
-    return trimmed;
+    return AppFormatters.displayName(raw);
   }
 
   String _formatStatusText(String raw) {

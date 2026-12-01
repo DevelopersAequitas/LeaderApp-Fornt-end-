@@ -51,9 +51,10 @@ class PeerProfileHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final idInfo = details?.identity;
-    final fullName =
-        (idInfo?.fullName.isNotEmpty == true ? idInfo!.fullName : peer.name)
-            .trim();
+    final fullName = AppFormatters.displayName(
+      idInfo?.fullName.isNotEmpty == true ? idInfo!.fullName : peer.name,
+      fallback: '',
+    );
     final designation = AppFormatters.displayDesignation(
       idInfo?.designation.isNotEmpty == true
           ? idInfo!.designation
