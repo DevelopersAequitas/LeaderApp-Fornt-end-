@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/helpers/session_manager.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/gradient_widgets.dart';
 import '../../../../data/repositories/peers_repository.dart';
@@ -76,6 +77,9 @@ class NativeFileExportHelper {
 
 /// Helper service for loading full reports and generating PDF / Excel export files.
 class ReportExportService {
+  /// Only Super Admin / Global Founder may export reports (the backend enforces this too).
+  static bool get canExport => SessionManager().isSuperAdmin;
+
   /// Fetches live peers for the report's circle with authentic profile photos.
   static Future<List<ReportPeerRosterItem>> fetchLivePeersForReport(
     ReportModel report, {
@@ -206,6 +210,7 @@ class ReportExportService {
 
   /// Downloads or opens the authentic PDF report document with an explicit download / save-as-PDF action.
   static Future<void> downloadPdf(BuildContext context, ReportModel report) async {
+    if (!canExport) return;
     try {
       if (report.id.isNotEmpty) {
         final res = await ReportsRepositoryImpl().getReportDownloadUrl(report.id);
@@ -273,6 +278,7 @@ class ReportExportService {
 
   /// Exports report into a real CSV file and downloads it to the device with an interactive confirmation sheet.
   static Future<void> downloadExcel(BuildContext context, ReportModel report) async {
+    if (!canExport) return;
     try {
       List<ReportPeerRosterItem> targetPeers = report.peersRoster;
       if (targetPeers.isEmpty) {

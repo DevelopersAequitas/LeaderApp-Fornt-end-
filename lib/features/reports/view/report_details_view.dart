@@ -75,28 +75,31 @@ class _ReportDetailsViewState extends State<ReportDetailsView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ReportDetailsHeaderSection(report: activeReport),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ReportExportButton(
-                        label: 'Export PDF',
-                        icon: Icons.picture_as_pdf_rounded,
-                        isLoading: _isExporting,
-                        onTap: () => _onDownloadPdf(activeReport),
+                // Report export is a Super Admin capability only.
+                if (ReportExportService.canExport) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ReportExportButton(
+                          label: 'Export PDF',
+                          icon: Icons.picture_as_pdf_rounded,
+                          isLoading: _isExporting,
+                          onTap: () => _onDownloadPdf(activeReport),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ReportExportButton(
-                        label: 'Export Excel',
-                        icon: Icons.table_chart_rounded,
-                        isLoading: _isExporting,
-                        onTap: () => _onDownloadExcel(activeReport),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ReportExportButton(
+                          label: 'Export Excel',
+                          icon: Icons.table_chart_rounded,
+                          isLoading: _isExporting,
+                          onTap: () => _onDownloadExcel(activeReport),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 14),
                 ReportDetailsMetricsSection(report: activeReport),
                 const SizedBox(height: 16),

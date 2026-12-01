@@ -55,6 +55,11 @@ class DashboardCircleSwitcher extends StatelessWidget {
     required ValueChanged<String> onSelected,
   }) {
     final allLabel = isGlobalRole ? 'All Circles' : 'All Assigned Circles';
+    // Country filter: global roles only. City filter: global roles and Country
+    // Director. District and Circle-level leaders work inside a fixed scope.
+    final session = SessionManager();
+    final showCountryFilter = session.isSuperAdmin;
+    final showCityFilter = isGlobalRole;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColor.transparent,
@@ -65,6 +70,8 @@ class DashboardCircleSwitcher extends StatelessWidget {
           industries: industries,
           selectedCircleId: selectedCircleId,
           allLabel: allLabel,
+          showCountryFilter: showCountryFilter,
+          showCityFilter: showCityFilter,
           onSelected: onSelected,
         );
       },
@@ -159,6 +166,8 @@ class _CircleSwitcherSheetContent extends StatefulWidget {
   final List<String> industries;
   final String? selectedCircleId;
   final String allLabel;
+  final bool showCountryFilter;
+  final bool showCityFilter;
   final ValueChanged<String> onSelected;
 
   const _CircleSwitcherSheetContent({
@@ -166,6 +175,8 @@ class _CircleSwitcherSheetContent extends StatefulWidget {
     required this.industries,
     required this.selectedCircleId,
     required this.allLabel,
+    required this.showCountryFilter,
+    required this.showCityFilter,
     required this.onSelected,
   });
 
@@ -567,20 +578,20 @@ class _CircleSwitcherSheetContentState
                 onTap: () => _openAxisPicker(_CircleFilterAxis.industry),
               );
 
+              final buttons = [
+                if (widget.showCountryFilter) countryBtn,
+                if (widget.showCityFilter) districtBtn,
+                industryBtn,
+              ];
               if (useWrap) {
-                return Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [countryBtn, districtBtn, industryBtn],
-                );
+                return Wrap(spacing: 6, runSpacing: 6, children: buttons);
               }
               return Row(
                 children: [
-                  Expanded(child: countryBtn),
-                  const SizedBox(width: 6),
-                  Expanded(child: districtBtn),
-                  const SizedBox(width: 6),
-                  Expanded(child: industryBtn),
+                  for (var i = 0; i < buttons.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(child: buttons[i]),
+                  ],
                 ],
               );
             },
@@ -630,7 +641,9 @@ class _CircleSwitcherSheetContentState
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Clear search or change Country, District, or Industry to view all Circles.',
+                          widget.showCityFilter
+                              ? 'Clear search or change the filters to view all Circles.'
+                              : 'Clear search or change Industry to view all Circles.',
                           style: AppTypography.bodySmall.copyWith(
                             color: textSecondary,
                           ),

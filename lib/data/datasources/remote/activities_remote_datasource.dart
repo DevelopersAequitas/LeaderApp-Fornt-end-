@@ -598,8 +598,13 @@ class ActivitiesRemoteDataSource {
       // Everything below relies on platform-wide admin endpoints. Circle-scoped roles
       // (Circle Director, Founder, Chairs, DED, Industry Director) must not see data
       // outside their scope, so only global roles may use these fallbacks.
+      // Exception: the District Executive Director reviews Life Impacts, so it may
+      // read the pending impacts queue (the backend scopes it to their district).
       final fallbackRole = SessionManager().currentSession.role;
-      if (fallbackRole != UserRole.superAdmin &&
+      final isDedImpactQueue = fallbackRole == UserRole.districtExecDirector &&
+          normalizedType == 'impacts';
+      if (!isDedImpactQueue &&
+          fallbackRole != UserRole.superAdmin &&
           fallbackRole != UserRole.globalFounder &&
           fallbackRole != UserRole.countryDirector) {
         return <LeaderActivityItemModel>[];

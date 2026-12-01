@@ -130,7 +130,7 @@ class DashboardAppBar extends StatelessWidget {
                           industries: dynamicIndustries,
                           selectedCircleId: selectedCircle,
                           isGlobalRole:
-                              session.role == UserRole.superAdmin ||
+                              SessionManager().isSuperAdmin ||
                               session.role == UserRole.countryDirector,
                           onSelected: onCircleSelected,
                         ),

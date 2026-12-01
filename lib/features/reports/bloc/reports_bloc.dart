@@ -80,6 +80,34 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     return _circleNameToId[circleNameOrId] ?? '';
   }
 
+  /// Circle names in this leader's scope, in backend order.
+  final List<String> _scopedCircleNames = [];
+
+  /// Loads the scoped circles once and caches the name -> id map. The circles
+  /// endpoint can be slow, so a failed attempt is retried once; without ids
+  /// the report roster cannot load its peers.
+  Future<List<String>> _ensureCircleMap() async {
+    if (_scopedCircleNames.isNotEmpty) return List<String>.from(_scopedCircleNames);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final res = await _teamsRepository.getCircles();
+        final circles = res.data;
+        if (res.success && circles != null && circles.isNotEmpty) {
+          for (final c in circles) {
+            if (c.name.isNotEmpty && _isValidUuid(c.id)) {
+              _circleNameToId[c.name] = c.id.trim();
+              _scopedCircleNames.add(c.name);
+            }
+          }
+          return List<String>.from(_scopedCircleNames);
+        }
+      } catch (_) {
+        // Retry once, then fall back to the session's circle names.
+      }
+    }
+    return const <String>[];
+  }
+
   static String _defaultPeriod() {
     const months = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -100,20 +128,11 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     final isSuperAdmin = SessionManager().isSuperAdmin;
     final activeCircle = event.selectedCircle ?? state.selectedCircle ?? '';
 
-    // Retrieve available circles for this user's scope
+    // Retrieve available circles for this user's scope (cached after first load)
     List<String> circlesList = List<String>.from(state.availableCircles);
-    try {
-      final circlesRes = await _teamsRepository.getCircles();
-      if (circlesRes.success && circlesRes.data != null && circlesRes.data!.isNotEmpty) {
-        for (final c in circlesRes.data!) {
-          if (c.name.isNotEmpty) {
-            _circleNameToId[c.name] = c.id;
-          }
-        }
-        circlesList = circlesRes.data!.map((c) => c.name).where((n) => n.isNotEmpty).toList();
-      }
-    } catch (_) {
-      // Fallback to session circles if remote fetch fails
+    final scopedCircleNames = await _ensureCircleMap();
+    if (scopedCircleNames.isNotEmpty) {
+      circlesList = scopedCircleNames;
     }
 
     if (circlesList.isEmpty) {
@@ -123,12 +142,18 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       }
     }
 
-    if (isSuperAdmin && !circlesList.contains('All Circles')) {
+    // Super Admin and any leader with several Circles (e.g. a DED's district) can
+    // review reports across their whole scope; the backend limits what they see.
+    circlesList.remove('All Circles');
+    final canViewAllCircles = isSuperAdmin || circlesList.length > 1;
+    if (canViewAllCircles) {
       circlesList.insert(0, 'All Circles');
     }
 
     final String resolvedCircleName;
-    if (isSuperAdmin && (activeCircle.isEmpty || activeCircle == 'All Circles')) {
+    if (canViewAllCircles &&
+        state.circleName.isEmpty &&
+        (activeCircle.isEmpty || activeCircle == 'All Circles')) {
       resolvedCircleName = 'All Circles';
     } else {
       resolvedCircleName = state.circleName.isNotEmpty
@@ -254,13 +279,17 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     emit(state.copyWith(selectedType: event.type));
   }
 
-  void _onChangeSelectedCircle(
+  Future<void> _onChangeSelectedCircle(
     ChangeSelectedCircle event,
     Emitter<ReportsState> emit,
-  ) {
-    final circleId = event.circleName == 'All Circles'
-        ? ''
-        : (event.circleId ?? _resolveCircleId(event.circleName));
+  ) async {
+    final isAll = event.circleName == 'All Circles';
+    var circleId = isAll ? '' : (event.circleId ?? _resolveCircleId(event.circleName));
+    // The first circles fetch may have timed out; try again so the roster can load.
+    if (!isAll && circleId.isEmpty) {
+      await _ensureCircleMap();
+      circleId = _resolveCircleId(event.circleName);
+    }
     emit(state.copyWith(circleName: event.circleName, selectedCircleId: circleId));
     add(LoadReports(selectedCircle: event.circleName));
     if (circleId.isNotEmpty) {
@@ -464,8 +493,11 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
           : state.circleName,
     );
 
-    if (targetCircleId.isEmpty && state.circleName.isEmpty) {
-      emit(state.copyWith(errorMessage: 'Please select a valid circle for this report.'));
+    // A report always belongs to one Circle; "All Circles" is for reviewing history only.
+    if (targetCircleId.isEmpty) {
+      emit(state.copyWith(
+        errorMessage: 'Select a specific Circle in "Report Circle Target" to submit this report.',
+      ));
       return;
     }
 
@@ -513,7 +545,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
           : <Map<String, dynamic>>[];
 
       final response = await _reportsRepository.submitReport(
-        circleId: targetCircleId.isNotEmpty ? targetCircleId : state.circleName,
+        circleId: targetCircleId,
         reportType: state.selectedType,
         period: periodToSubmit,
         summaryText: state.reportContent.trim(),
@@ -607,6 +639,8 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     DownloadReportPdf event,
     Emitter<ReportsState> emit,
   ) async {
+    // Report export is a Super Admin capability only.
+    if (!SessionManager().isSuperAdmin) return;
     emit(state.copyWith(isDownloading: true));
     try {
       final res = await _reportsRepository.getReportDownloadUrl(event.reportId);
