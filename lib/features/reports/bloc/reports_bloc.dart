@@ -219,6 +219,10 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
           period: currentPeriod,
         ),
       );
+      // The roster does not depend on the reports list; still load it.
+      if (resolvedCircleId.isNotEmpty) {
+        add(LoadCirclePeersForReport(resolvedCircleId));
+      }
     }
   }
 
@@ -290,11 +294,15 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       await _ensureCircleMap();
       circleId = _resolveCircleId(event.circleName);
     }
-    emit(state.copyWith(circleName: event.circleName, selectedCircleId: circleId));
+    emit(state.copyWith(
+      circleName: event.circleName,
+      selectedCircleId: circleId,
+      // Never show the previous Circle's roster under a new selection.
+      availableCirclePeers: const [],
+      selectedPeerIds: const {},
+    ));
+    // LoadReports also loads this Circle's roster once the reports list returns.
     add(LoadReports(selectedCircle: event.circleName));
-    if (circleId.isNotEmpty) {
-      add(LoadCirclePeersForReport(circleId));
-    }
   }
 
   void _onReportPeriodChanged(ReportPeriodChanged event, Emitter<ReportsState> emit) {
