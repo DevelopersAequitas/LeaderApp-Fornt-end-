@@ -99,8 +99,7 @@ class PeerProfileHeroCard extends StatelessWidget {
     final canShowContact = PeerProfilePresenter.canShowContactActions(
       peer,
       details,
-      hasPermission: SessionManager().permissions.canViewPeerContactInfo ||
-          SessionManager().isSuperAdmin,
+      hasPermission: SessionManager().canViewPeerContactDetails,
     );
 
     final phone = (idInfo?.phone ?? details?.phone ?? peer.phone ?? '').trim();

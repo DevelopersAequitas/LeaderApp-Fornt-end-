@@ -250,6 +250,13 @@ class SessionManager {
       _currentSession.role == UserRole.superAdmin ||
       _currentSession.role == UserRole.globalFounder;
 
+  /// Only Super Admin / Global Founder, District Executive Director and Country
+  /// Director may see other peers' phone and email. The backend enforces this too.
+  bool get canViewPeerContactDetails =>
+      isSuperAdmin ||
+      _currentSession.role == UserRole.districtExecDirector ||
+      _currentSession.role == UserRole.countryDirector;
+
   /// Clears the session and wipes all secure storage tokens upon sign out.
   Future<void> clearSession() async {
     _authToken = null;
