@@ -20,6 +20,8 @@ import '../peer_events_attendance_screen.dart';
 import '../peer_introduced_by_screen.dart';
 import '../peer_membership_screen.dart';
 import '../peer_testimonials_screen.dart';
+import '../../../member_activities/model/member_activity_model.dart';
+import '../../../member_activities/view/member_activities_view.dart';
 import 'peer_post_card.dart';
 
 /// Founder-level Overview & Compliance section for Peer Profile.
@@ -444,9 +446,12 @@ class PeerProfileOverviewSection extends StatelessWidget {
                     icon: Icons.volunteer_activism_outlined,
                     label: 'Approved Impacts',
                     value: lifeDisplay,
-                    onTap: onSelectSection != null
-                        ? () => onSelectSection!(PeerProfileSection.lifeImpact)
-                        : null,
+                    onTap: () => MemberActivitiesView.open(
+                      context,
+                      memberId: peer.id,
+                      memberName: peer.name,
+                      type: MemberActivityType.impact,
+                    ),
                   ),
                   _OverviewKpiTile(
                     width: tileWidth,
@@ -467,9 +472,12 @@ class PeerProfileOverviewSection extends StatelessWidget {
                     icon: Icons.people_outline_rounded,
                     label: 'P2P Meetings',
                     value: '$p2pCount',
-                    onTap: onSelectSection != null
-                        ? () => onSelectSection!(PeerProfileSection.performance)
-                        : null,
+                    onTap: () => MemberActivitiesView.open(
+                      context,
+                      memberId: peer.id,
+                      memberName: peer.name,
+                      type: MemberActivityType.p2pMeeting,
+                    ),
                   ),
                   if (attDisplay != null)
                     _OverviewKpiTile(

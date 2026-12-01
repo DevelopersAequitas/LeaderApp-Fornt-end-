@@ -11,6 +11,29 @@ class MemberActivityCard extends StatelessWidget {
 
   const MemberActivityCard({super.key, required this.activity});
 
+  /// What produced this entry, from the fields the API recorded (never invented).
+  static String _sourceLabel(MemberActivityModel a) {
+    for (final key in const [
+      'reference',
+      'reference_type',
+      'source_type',
+      'source',
+      'impact_category',
+      'category',
+    ]) {
+      final raw = a.metadata[key]?.toString().trim() ?? '';
+      if (raw.isNotEmpty && raw != 'null') {
+        return raw
+            .replaceAll(RegExp(r'[_-]+'), ' ')
+            .split(' ')
+            .where((w) => w.isNotEmpty)
+            .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+            .join(' ');
+      }
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = activity.counterpartName.isNotEmpty
@@ -127,6 +150,20 @@ class MemberActivityCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
+                    ),
+                  ),
+                ],
+                // Source: how this entry came to be (what produced it).
+                if (_sourceLabel(activity).isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Source: ${_sourceLabel(activity)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

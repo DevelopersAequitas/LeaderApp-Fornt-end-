@@ -1,3 +1,5 @@
+import 'package:leaderapp/core/models/peer_identity.dart';
+import 'package:leaderapp/core/widgets/peer_identity_tile.dart';
 import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
@@ -26,11 +28,6 @@ class LeaderActivityItemCard extends StatelessWidget {
     this.onReject,
   });
 
-  static String _formatDisplayName(String raw) {
-    return AppFormatters.displayName(raw);
-  }
-
-  String _formatStatusText(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return 'Active';
     return trimmed
@@ -80,12 +77,6 @@ class LeaderActivityItemCard extends StatelessWidget {
 
     final hasPeerProfile =
         item.peerId.trim().isNotEmpty || item.peerName.trim().isNotEmpty;
-    final displayName = _formatDisplayName(item.peerName);
-    final designationAndCompany = [
-      if (item.designation.trim().isNotEmpty)
-        AppFormatters.displayDesignation(item.designation),
-      if (item.company.trim().isNotEmpty) item.company.trim(),
-    ].join(' · ');
     final statusLabel = _formatStatusText(item.status);
 
     return Padding(
@@ -110,81 +101,22 @@ class LeaderActivityItemCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                InitialsAvatar(
-                  name: displayName,
-                  imageUrl: item.avatarUrl,
-                  radius: 19,
-                  backgroundColor: AppColor.primaryContainer,
-                  textColor: AppColor.onPrimaryContainer,
-                  fontSize: 12,
-                ),
-                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              displayName,
-                              style: AppTypography.titleSmall.copyWith(
-                                color: textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (item.isVerified) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.verified_rounded,
-                              color: AppColor.primary,
-                              size: 13.5,
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (designationAndCompany.isNotEmpty) ...[
-                        const SizedBox(height: 1.5),
-                        Text(
-                          designationAndCompany,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      if (item.city.trim().isNotEmpty ||
-                          item.category.trim().isNotEmpty ||
-                          (item.peerCode?.trim().isNotEmpty == true) ||
-                          item.circleName.trim().isNotEmpty ||
-                          (item.districtName?.trim().isNotEmpty == true)) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          [
-                            if (item.peerCode != null &&
-                                item.peerCode!.trim().isNotEmpty)
-                              item.peerCode!.trim(),
-                            if (item.city.trim().isNotEmpty) item.city.trim(),
-                            if (item.circleName.trim().isNotEmpty)
-                              item.circleName.trim(),
-                            if (item.districtName != null &&
-                                item.districtName!.trim().isNotEmpty)
-                              item.districtName!.trim(),
-                            if (item.category.trim().isNotEmpty)
-                              item.category.trim(),
-                          ].join(' · '),
-                          style: AppTypography.labelSmall.copyWith(
-                            fontSize: 11,
-                            color: textMuted,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ],
+                  child: PeerIdentityTile(
+                    identity: PeerIdentity.from(
+                      id: item.peerId,
+                      name: item.peerName,
+                      avatarUrl: item.avatarUrl,
+                      designation: item.designation,
+                      company: item.company,
+                      city: item.city,
+                      circleName: item.circleName,
+                      isVerified: item.isVerified,
+                      level4Category: item.category,
+                      livesImpacted: item.livesImpacted ?? 0,
+                    ),
+                    avatarRadius: 19,
+                    showLivesScore: item.livesImpacted != null,
                   ),
                 ),
                 const SizedBox(width: 8),
