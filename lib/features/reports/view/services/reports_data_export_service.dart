@@ -28,7 +28,29 @@ enum ReportsExportFormat {
 class ReportsExportResult {
   final bool success;
   final String message;
-  const ReportsExportResult(this.success, this.message);
+
+  /// The exported file, so the caller can offer Share; null when nothing was built.
+  final String? fileName;
+  final List<int>? bytes;
+  final String? mimeType;
+
+  const ReportsExportResult(
+    this.success,
+    this.message, {
+    this.fileName,
+    this.bytes,
+    this.mimeType,
+  });
+
+  /// Opens Android's share sheet (WhatsApp, Drive, Email, ...) for the file.
+  Future<bool> share() async {
+    if (fileName == null || bytes == null || mimeType == null) return false;
+    return NativeFileExportHelper.shareFile(
+      fileName: fileName!,
+      bytes: bytes!,
+      mimeType: mimeType!,
+    );
+  }
 }
 
 /// Direct exports for Super Admin from the Reports screen, independent of any
@@ -88,21 +110,23 @@ class ReportsDataExportService {
     // The BOM lets Excel read the CSV as UTF-8.
     final bytes = utf8.encode(isExcel ? '﻿$body' : body);
 
+    // Saved only; never auto-opened, so Android cannot hand the file to
+    // whichever single app happens to accept it. The caller offers Share.
     final saved = await NativeFileExportHelper.saveFileToDownloads(
       fileName: fileName,
       bytes: bytes,
       mimeType: mimeType,
     );
-    final opened = await NativeFileExportHelper.openFile(
+
+    final what = '$rowCount ${data == ReportsExportData.submittedReports ? 'reports' : 'Peers'}';
+    return ReportsExportResult(
+      true,
+      saved != null
+          ? '$what exported. Saved to $saved.'
+          : '$what exported. Could not save to Downloads; use Share.',
       fileName: fileName,
       bytes: bytes,
       mimeType: mimeType,
-    );
-
-    final where = saved != null ? 'Saved to $saved' : 'Not saved to Downloads';
-    return ReportsExportResult(
-      saved != null || opened,
-      '$rowCount ${data == ReportsExportData.submittedReports ? 'reports' : 'Peers'} exported. $where.',
     );
   }
 

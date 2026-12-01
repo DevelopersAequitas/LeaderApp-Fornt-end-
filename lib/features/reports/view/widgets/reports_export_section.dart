@@ -50,6 +50,14 @@ class _ReportsExportSectionState extends State<ReportsExportSection> {
       SnackBar(
         content: Text(result.message),
         backgroundColor: result.success ? AppColors.success : AppColors.danger,
+        duration: const Duration(seconds: 6),
+        action: result.bytes != null
+            ? SnackBarAction(
+                label: 'Share',
+                textColor: Colors.white,
+                onPressed: result.share,
+              )
+            : null,
       ),
     );
   }
