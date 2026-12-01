@@ -1,3 +1,4 @@
+import 'package:leaderapp/features/peer_profile/view/widgets/peer_profile_life_impact_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -361,35 +362,40 @@ void main() {
       expect(find.text('ACCOUNT & COMPLIANCE'), findsOneWidget);
       expect(find.text('Annual Peer Plan (₹36,000)'), findsOneWidget);
 
-      // Navigate via Business chip
-      await tester.tap(find.text('Business').first);
-      await tester.pumpAndSettle();
+      // Single scrolling page: every section is reachable by scrolling.
+      Future<void> reveal(Finder finder) => tester.scrollUntilVisible(
+            finder,
+            300,
+            scrollable: find.byType(Scrollable).first,
+          );
+
+      await reveal(find.text('COMPANY & INDUSTRY OVERVIEW'));
       expect(find.text('COMPANY & INDUSTRY OVERVIEW'), findsOneWidget);
       expect(find.text('https://apexfintech.in'), findsOneWidget);
 
-      // Navigate to Leadership section
-      await tester.tap(find.text('Leadership').first);
-      await tester.pumpAndSettle();
+      await reveal(find.text('CURRENT LEADERSHIP ASSIGNMENTS'));
       expect(find.text('CURRENT LEADERSHIP ASSIGNMENTS'), findsOneWidget);
 
-      // Navigate to Collaborations section (Deals separated from Asks)
-      await tester.tap(find.text('Collaborations').first);
-      await tester.pumpAndSettle();
+      await reveal(find.text('BUSINESS DEALS (CLOSED VALUE)'));
       expect(find.text('BUSINESS DEALS (CLOSED VALUE)'), findsOneWidget);
       expect(find.text('BUSINESS ASKS & SUPPORT REQUESTS'), findsOneWidget);
 
-      // Navigate to Life Impact section and filter Pending
-      await tester.ensureVisible(find.text('Life Impact').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Life Impact').first);
-      await tester.pumpAndSettle();
+      await reveal(find.text('Pending (1)'));
       expect(find.text('Guided MSME Export Launch'), findsOneWidget);
       expect(find.text('Connected Seed Investor'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Pending (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Pending (1)'));
       await tester.pumpAndSettle();
       expect(find.text('Guided MSME Export Launch'), findsOneWidget);
-      expect(find.text('Connected Seed Investor'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(PeerProfileLifeImpactSection),
+          matching: find.text('Connected Seed Investor'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets(
