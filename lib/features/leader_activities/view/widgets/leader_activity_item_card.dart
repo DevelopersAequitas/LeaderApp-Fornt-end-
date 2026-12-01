@@ -1,6 +1,5 @@
 import 'package:leaderapp/core/models/peer_identity.dart';
 import 'package:leaderapp/core/widgets/peer_identity_tile.dart';
-import 'package:leaderapp/core/formatting/app_formatters.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_color.dart';
@@ -28,6 +27,7 @@ class LeaderActivityItemCard extends StatelessWidget {
     this.onReject,
   });
 
+  String _formatStatusText(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return 'Active';
     return trimmed
