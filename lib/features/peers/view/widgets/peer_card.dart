@@ -97,44 +97,12 @@ class PeerCard extends StatelessWidget {
                           city: peer.location,
                           circleName: peer.circle,
                           isVerified: peer.isVerified,
+                          level4Category: displayCategory,
+                          livesImpacted: peer.impactCount,
                         ),
                         avatarRadius: 19,
+                        showLivesScore: false,
                       ),
-                      // Row 4: Brand Gradient Category Text (No box, matching Peers Global Unity)
-                      if (displayCategory.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        ShaderMask(
-                          shaderCallback: (bounds) =>
-                              AppColor.brandGradient.createShader(
-                            Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                          ),
-                          blendMode: BlendMode.srcIn,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.sell_outlined,
-                                size: 9.0,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 3),
-                              Flexible(
-                                child: Text(
-                                  displayCategory,
-                                  style: const TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.white,
-                                    height: 1.2,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),

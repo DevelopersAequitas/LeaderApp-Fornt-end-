@@ -9,12 +9,14 @@ class PeerIdentityTile extends StatelessWidget {
   final PeerIdentity identity;
   final double avatarRadius;
   final Widget? trailing;
+  final bool showLivesScore;
 
   const PeerIdentityTile({
     super.key,
     required this.identity,
     this.avatarRadius = 20,
     this.trailing,
+    this.showLivesScore = true,
   });
 
   @override
@@ -76,9 +78,64 @@ class PeerIdentityTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: secondary, fontSize: 11, height: 1.3),
                 ),
+              if (identity.level4Category.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.sell_outlined,
+                          size: 10, color: AppColor.primaryBlue),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          identity.level4Category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColor.primaryBlue,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
+        if (showLivesScore) ...[
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+            decoration: BoxDecoration(
+              color: isDark ? AppColor.darkSurfaceSubtle : AppColor.lightSurfaceMuted,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: (isDark ? AppColor.darkBorder : AppColor.lightBorder)
+                    .withValues(alpha: 0.8),
+                width: 0.8,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.volunteer_activism_rounded,
+                    size: 13, color: AppColor.primaryBlue),
+                const SizedBox(width: 3),
+                Text(
+                  '${identity.livesImpacted}',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.primaryBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (trailing != null) ...[const SizedBox(width: 6), trailing!],
       ],
     );

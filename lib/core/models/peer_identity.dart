@@ -11,6 +11,8 @@ class PeerIdentity {
   final String city;
   final String circleName;
   final bool isVerified;
+  final String level4Category;
+  final int livesImpacted;
 
   const PeerIdentity({
     this.id = '',
@@ -21,6 +23,8 @@ class PeerIdentity {
     this.city = '',
     this.circleName = '',
     this.isVerified = false,
+    this.level4Category = '',
+    this.livesImpacted = 0,
   });
 
   /// Builds the identity from the backend's canonical `identity` block.
@@ -36,6 +40,8 @@ class PeerIdentity {
       city: text('city'),
       circleName: text('circle_name'),
       isVerified: json['is_verified'] == true,
+      level4Category: text('level4_category'),
+      livesImpacted: int.tryParse((json['lives_impacted'] ?? 0).toString()) ?? 0,
     );
   }
 
@@ -49,6 +55,8 @@ class PeerIdentity {
     String? city,
     String? circleName,
     bool isVerified = false,
+    String? level4Category,
+    int livesImpacted = 0,
   }) {
     final avatar = (avatarUrl ?? '').trim();
     return PeerIdentity(
@@ -60,6 +68,8 @@ class PeerIdentity {
       city: (city ?? '').trim(),
       circleName: (circleName ?? '').trim(),
       isVerified: isVerified,
+      level4Category: (level4Category ?? '').trim(),
+      livesImpacted: livesImpacted < 0 ? 0 : livesImpacted,
     );
   }
 
