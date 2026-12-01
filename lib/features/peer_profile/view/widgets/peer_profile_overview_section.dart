@@ -29,12 +29,16 @@ class PeerProfileOverviewSection extends StatelessWidget {
   final ValueChanged<PeerProfileSection>? onSelectSection;
   final VoidCallback? onRefreshProfile;
 
+  /// Posts are rendered by the profile page itself (paginated, last on the page).
+  final bool showPosts;
+
   const PeerProfileOverviewSection({
     super.key,
     required this.peer,
     required this.details,
     this.onSelectSection,
     this.onRefreshProfile,
+    this.showPosts = true,
   });
 
   String _formatCompactNumber(int value) {
@@ -136,17 +140,18 @@ class PeerProfileOverviewSection extends StatelessWidget {
             const SizedBox(height: 10),
           ],
 
-          if (peer.introVideoUrl != null &&
-              peer.introVideoUrl!.trim().isNotEmpty &&
-              peer.introVideoUrl!.trim().startsWith('http')) ...[
-            _buildIntroVideoCard(context, peer.introVideoUrl!.trim(), textMuted),
-            const SizedBox(height: 10),
-          ],
-
+          // Counts come first: they are what a founder judges contribution by.
           _buildExecutiveMetricsGrid(context, textMuted),
           const SizedBox(height: 10),
 
           _buildQuickJumpCard(context, textMuted, isDark),
+
+          if (peer.introVideoUrl != null &&
+              peer.introVideoUrl!.trim().isNotEmpty &&
+              peer.introVideoUrl!.trim().startsWith('http')) ...[
+            const SizedBox(height: 10),
+            _buildIntroVideoCard(context, peer.introVideoUrl!.trim(), textMuted),
+          ],
 
           if (bio.isNotEmpty || tags.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -258,7 +263,7 @@ class PeerProfileOverviewSection extends StatelessWidget {
             ),
           ],
 
-          if (details.posts.isNotEmpty) ...[
+          if (showPosts && details.posts.isNotEmpty) ...[
             const SizedBox(height: 14),
             Padding(
               padding: const EdgeInsets.only(bottom: 6),

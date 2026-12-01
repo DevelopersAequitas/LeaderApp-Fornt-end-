@@ -14,6 +14,9 @@ class PeerProfileState {
   final String errorMessage;
   final bool isDeleting;
   final String successMessage;
+  final int postsPage;
+  final bool hasMorePosts;
+  final bool isLoadingMorePosts;
 
   const PeerProfileState({
     this.isLoading = false,
@@ -25,6 +28,9 @@ class PeerProfileState {
     this.errorMessage = '',
     this.isDeleting = false,
     this.successMessage = '',
+    this.postsPage = 1,
+    this.hasMorePosts = false,
+    this.isLoadingMorePosts = false,
   });
 
   PeerProfileState copyWith({
@@ -38,6 +44,9 @@ class PeerProfileState {
     String? errorMessage,
     bool? isDeleting,
     String? successMessage,
+    int? postsPage,
+    bool? hasMorePosts,
+    bool? isLoadingMorePosts,
   }) {
     return PeerProfileState(
       isLoading: isLoading ?? this.isLoading,
@@ -51,6 +60,9 @@ class PeerProfileState {
       errorMessage: errorMessage ?? this.errorMessage,
       isDeleting: isDeleting ?? this.isDeleting,
       successMessage: successMessage ?? this.successMessage,
+      postsPage: postsPage ?? this.postsPage,
+      hasMorePosts: hasMorePosts ?? this.hasMorePosts,
+      isLoadingMorePosts: isLoadingMorePosts ?? this.isLoadingMorePosts,
     );
   }
 }

@@ -19,6 +19,7 @@ class PeerProfileBloc extends Bloc<PeerProfileEvent, PeerProfileState> {
     on<FilterPeerProfileImpacts>(_onFilterPeerProfileImpacts);
     on<DeletePeerPost>(_onDeletePeerPost);
     on<DeletePeerCreative>(_onDeletePeerCreative);
+    on<LoadMorePeerPosts>(_onLoadMorePeerPosts);
   }
 
   Future<void> _onDeletePeerPost(
@@ -111,6 +112,7 @@ class PeerProfileBloc extends Bloc<PeerProfileEvent, PeerProfileState> {
   ) async {
     emit(state.copyWith(isLoading: true, errorMessage: ''));
 
+    var morePostsAvailable = false;
     var currentPeer = event.peer;
     PeerProfileDetailModel details = PeerProfileDetailModel(
       bio: currentPeer.bio ?? '',
@@ -260,6 +262,7 @@ class PeerProfileBloc extends Bloc<PeerProfileEvent, PeerProfileState> {
           final postsRes =
               await _peersRepository.getMemberPosts(currentPeer.id.trim());
           if (postsRes.success && postsRes.data != null) {
+            morePostsAvailable = postsRes.data!.length >= _postsPageSize;
             allItems.addAll(
               postsRes.data!.map((m) => PeerPostModel.fromJson(m)),
             );
@@ -301,8 +304,53 @@ class PeerProfileBloc extends Bloc<PeerProfileEvent, PeerProfileState> {
         peer: currentPeer,
         details: details,
         errorMessage: loadError,
+        postsPage: 1,
+        hasMorePosts: morePostsAvailable,
+        isLoadingMorePosts: false,
       ),
     );
+  }
+
+  static const int _postsPageSize = 20;
+
+  Future<void> _onLoadMorePeerPosts(
+    LoadMorePeerPosts event,
+    Emitter<PeerProfileState> emit,
+  ) async {
+    final peer = state.peer;
+    final details = state.details;
+    if (peer == null ||
+        details == null ||
+        state.isLoadingMorePosts ||
+        !state.hasMorePosts) {
+      return;
+    }
+    emit(state.copyWith(isLoadingMorePosts: true));
+    final nextPage = state.postsPage + 1;
+    try {
+      final res = await _peersRepository.getMemberPosts(
+        peer.id.trim(),
+        page: nextPage,
+        limit: _postsPageSize,
+      );
+      if (res.success && res.data != null) {
+        final existingIds = details.posts.map((p) => p.id).toSet();
+        final fresh = res.data!
+            .map((m) => PeerPostModel.fromJson(m))
+            .where((p) => !existingIds.contains(p.id))
+            .toList();
+        emit(state.copyWith(
+          isLoadingMorePosts: false,
+          postsPage: nextPage,
+          hasMorePosts: res.data!.length >= _postsPageSize,
+          details: details.copyWith(posts: [...details.posts, ...fresh]),
+        ));
+        return;
+      }
+      emit(state.copyWith(isLoadingMorePosts: false, hasMorePosts: false));
+    } catch (_) {
+      emit(state.copyWith(isLoadingMorePosts: false));
+    }
   }
 
   void _onChangeProfileSubTab(

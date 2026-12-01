@@ -53,3 +53,8 @@ class DeletePeerCreative extends PeerProfileEvent {
   });
 }
 
+
+/// Loads the next page of the peer's posts (infinite scroll at the end of the profile).
+class LoadMorePeerPosts extends PeerProfileEvent {
+  const LoadMorePeerPosts();
+}

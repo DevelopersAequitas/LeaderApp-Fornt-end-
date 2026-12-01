@@ -210,9 +210,9 @@ abstract class ApiEndpoints {
 
   // --- 10. System Configuration & Circulars ---
   static String get appConfig => '$baseUrl/leader/system/app-config';
-  static String get circulars => '$baseUrl/circulars';
-  static String circularById(String id) => '$baseUrl/circulars/$id';
-  static String get circularPublish => '$baseUrl/circulars/publish';
+  static String get circulars => '$baseUrl/leader/circulars';
+  static String circularById(String id) => '$baseUrl/leader/circulars/$id';
+  static String get circularPublish => '$baseUrl/leader/circulars';
 
   // --- 11. Leader Notifications ---
   static String get leaderNotifications => '$baseUrl/leader/notifications';
